@@ -34,12 +34,19 @@ canvas{width:min(100%,52vh);background:#1b1630;border-radius:6px}
 <button onclick="ver('heroes')">🦸 Héroes</button>
 <button onclick="tienda();ver('tienda')">🛒 Tienda</button>
 <button onclick="skins();ver('skins')">🎨 Skins</button>
+<button onclick="el('codigo').value='';el('msgCodigo').textContent='';ver('codigos')">🔑 Códigos</button>
 <button onclick="solo()">▶️ Jugar</button>
 <button onclick="ver('amigos')">👥 Jugar con amigos</button>
 </section>
 <section id="heroes" class="menu"><div id="lista"></div><button onclick="salir()">← Volver</button></section>
 <section id="tienda" class="menu"><p id="oro"></p><div id="venta"></div><button onclick="salir()">← Volver</button></section>
 <section id="skins" class="menu"><p id="oroS"></p><div id="ropa"></div><button onclick="salir()">← Volver</button></section>
+<section id="codigos" class="menu">
+<input id="codigo" maxlength="8" placeholder="Escribe un código" aria-label="Código de regalo">
+<button onclick="canjear()">Canjear</button>
+<p id="msgCodigo" aria-live="polite"></p>
+<button onclick="salir()">← Volver</button>
+</section>
 <section id="amigos" class="menu">
 <button onclick="crear()">Crear sala</button>
 <input id="cod" maxlength="5" placeholder="Código de sala" aria-label="Código de sala">
@@ -104,6 +111,13 @@ function tienda(){
   HEROES.forEach((h,i)=>{if(!h.precio)return;el('venta').append(boton(h,i,`${h.n} · ${h.hab} · ${tiene(i)?'✅ Comprado':'💰'+h.precio}`,()=>{
     if(tiene(i))hero=i;else if(oro>=h.precio){oro-=h.precio;mios.push(i);hero=i;guardar('oro',oro);guardar('mios',mios)}else return el('oro').textContent=`Te faltan ${h.precio-oro} monedas`;
     menuHeroes();tienda()}))});
+}
+function canjear(){
+  if(el('codigo').value.trim().toUpperCase()!=='JAVAXX67'){el('msgCodigo').textContent='Código incorrecto.';return}
+  mios=HEROES.map((h,i)=>h.precio?i:-1).filter(i=>i>=0);
+  compradas=HEROES.flatMap((h,i)=>SKINS.map((_,j)=>i+':'+j).slice(1));
+  guardar('mios',mios);guardar('skins',compradas);menuHeroes();
+  el('msgCodigo').textContent='🎉 ¡Desbloqueaste todos los héroes de la tienda y todas las skins!';
 }
 function pedirCodigo(){
   el('lista').innerHTML='<input id="clave" maxlength="4" placeholder="Código" aria-label="Código del héroe"><button id="abrir">Desbloquear</button><p id="aviso"></p>';
