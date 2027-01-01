@@ -66,11 +66,11 @@ canvas{width:min(100%,52vh);background:#1b1630;border-radius:6px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
-const N=21,S=30,el=id=>document.getElementById(id),x=el('c').getContext('2d'),R=n=>Math.random()*n|0;
+const N=27,S=30,el=id=>document.getElementById(id),x=el('c').getContext('2d'),R=n=>Math.random()*n|0;
 const H=(i,n,c,hp,atk,pot,w,precio,hab)=>({i,n,c,hp,atk,pot,w,precio,hab});
-const HEROES=[H('🧙','Mago','mag',26,4,2,'baston',0,'☄️ Meteoro'),H('🥷','Ninja','nin',30,5,1,'daga',0,'💨 Tajo sombra'),H('🧝','Elfa','arc',28,4,1,'arco',0,'🌧️ Lluvia'),H('🧔','Enano','hac',38,4,1,'hacha',0,'🌋 Terremoto'),H('🛡️','Megacaballero','pun',45,6,1,'guante',0,'🦘 Salto'),
-H('🤴','Caballero','cab',40,5,1,'espada',60,'🌀 Torbellino'),H('🪖','Bárbaro','hac',42,6,1,'hacha',100,'😡 Furia'),H('🧹','Bruja','mag',28,5,2,'orbe',140,'💜 Maldición'),H('😇','Paladín','cab',46,5,2,'larga',200,'✨ Luz sagrada'),
-H('🧛','Vampiro','nin',34,5,1,'daga',160,'🩸 Drenar'),H('🤠','Vaquera','arc',32,5,1,'arco',120,'💥 Ráfaga'),H('🥶','Criomante','mag',30,5,2,'baston',220,'❄️ Ventisca'),H('🤖','Robot','pun',48,5,1,'guante',250,'⚡ Descarga')];
+const HEROES=[H('🧙','Mago','mag',24,3,2,'baston',0,'☄️ Meteoro'),H('🥷','Ninja','nin',28,7,1,'daga',0,'💨 Tajo sombra'),H('🧝','Elfa','arc',26,6,1,'arco',0,'🌧️ Lluvia'),H('🧔','Enano','hac',52,3,1,'hacha',0,'🌋 Terremoto'),H('🛡️','Megacaballero','pun',60,4,1,'guante',0,'🦘 Salto'),
+H('🤴','Caballero','cab',55,3,1,'espada',60,'🌀 Torbellino'),H('🪖','Bárbaro','hac',34,8,1,'hacha',100,'😡 Furia'),H('🧹','Bruja','mag',28,3,2,'orbe',140,'💜 Maldición'),H('😇','Paladín','cab',34,3,2,'larga',200,'✨ Luz sagrada'),
+H('🧛','Vampiro','nin',30,3,1,'daga',160,'🩸 Drenar'),H('🤠','Vaquera','arc',28,7,1,'arco',120,'💥 Ráfaga'),H('🥶','Criomante','mag',26,2,2,'baston',220,'❄️ Ventisca'),H('🤖','Robot','pun',58,3,1,'guante',250,'⚡ Descarga')];
 const A=(n,i,c,r,d,area)=>({n,i,c,r,d,area});
 const ARMAS={espada:A('Espada','🗡️','cab',1,6),larga:A('Espada larga','⚔️','cab',2,5),estoque:A('Estoque','🤺','cab',1,8),
 baston:A('Bastón','🪄','mag',3,1,1),orbe:A('Orbe','🔮','mag',4,2),grimorio:A('Grimorio','📕','mag',2,2,1),
@@ -99,7 +99,8 @@ const SKINS=[['Clásica',0,{}],
 ['Hielo',100,{b:'#6fd6ff',B:'#2a7fb8',r:'#bdefff',v:'#4ecbc4',V:'#238a86',o:'#9fdcff',p:'#6a9cff',g:'#d8f4ff',d:'#6a9fc0',m:'#456b8a',y:'#fff'}],
 ['Real',180,{b:'#f4c542',B:'#b8860b',r:'#d6204e',v:'#d9a520',V:'#8a6510',o:'#f4c542',p:'#8b2fc9',g:'#ffd95e',d:'#b8860b',m:'#7a1f3d',y:'#fff6c0'}]];
 let puestas=leer('puestas',{}),compradas=leer('skins',[]);
-const yoSel=()=>({k:hero,sk:puestas[hero]||0});
+let mascota=leer('mascota',-1),misPets=leer('mascotas',[]);
+const yoSel=()=>({k:hero,sk:puestas[hero]||0,m:mascota});
 function skins(){
   el('oroS').textContent=`${HEROES[hero].n} · 💰 ${oro}`;el('ropa').innerHTML='';
   SKINS.forEach(([n,precio],i)=>{const id=hero+':'+i,ok=!i||compradas.includes(id),b=document.createElement('button'),im=new Image(52,52);
@@ -111,19 +112,25 @@ function skins(){
 function menuHeroes(){
   el('elegido').textContent=`Tu héroe: ${HEROES[hero].n} · 💰 ${oro}`;
   el('lista').innerHTML='';
-  HEROES.forEach((h,i)=>{const ok=tiene(i);el('lista').append(boton(h,i,`${ok?'':'🔒 '}${h.n} · ❤️${h.hp} ⚔️${h.atk} · ${h.hab}`,()=>{if(!ok){if(i===MEGA)return pedirCodigo();tienda();return ver('tienda')}hero=i;menuHeroes();ver('menu')}))});
+  for(const r in ROLES){const t=document.createElement('p');t.textContent=ROLES[r].n;el('lista').append(t);
+  HEROES.forEach((h,i)=>{if(ROL[i]!==r)return;const ok=tiene(i);el('lista').append(boton(h,i,`${ok?'':'🔒 '}${h.n} · ❤️${h.hp} ⚔️${h.atk} · ${h.hab}`,()=>{if(!ok){if(i===MEGA)return pedirCodigo();tienda();return ver('tienda')}hero=i;menuHeroes();ver('menu')}))});}
 }
 function tienda(){
   el('oro').textContent=`💰 Tienes ${oro} monedas`;el('venta').innerHTML='';
   HEROES.forEach((h,i)=>{if(!h.precio)return;el('venta').append(boton(h,i,`${h.n} · ${h.hab} · ${tiene(i)?'✅ Comprado':'💰'+h.precio}`,()=>{
     if(tiene(i))hero=i;else if(oro>=h.precio){oro-=h.precio;mios.push(i);hero=i;guardar('oro',oro);guardar('mios',mios)}else return el('oro').textContent=`Te faltan ${h.precio-oro} monedas`;
     menuHeroes();tienda()}))});
+  const t=document.createElement('p');t.textContent='🐾 Mascotas';el('venta').append(t);
+  MASC.forEach((m,i)=>{const b=document.createElement('button'),ok=misPets.includes(i);
+    b.textContent=`${m.e} ${m.n} · ${m.txt} · ${mascota===i?'✅ Contigo (tocar para quitar)':ok?'Usar':'💰'+m.precio}`;
+    b.onclick=()=>{if(!ok){if(oro<m.precio)return el('oro').textContent=`Te faltan ${m.precio-oro} monedas`;oro-=m.precio;misPets.push(i);guardar('oro',oro);guardar('mascotas',misPets)}mascota=mascota===i?-1:i;guardar('mascota',mascota);tienda()};
+    el('venta').append(b)});
 }
 function canjear(){
   if(el('codigo').value.trim().toUpperCase()!=='JAVAXX67'){el('msgCodigo').textContent='Código incorrecto.';return}
   mios=HEROES.map((h,i)=>h.precio?i:-1).filter(i=>i>=0);
   compradas=HEROES.flatMap((h,i)=>SKINS.map((_,j)=>i+':'+j).slice(1));
-  guardar('mios',mios);guardar('skins',compradas);menuHeroes();
+  guardar('mios',mios);guardar('skins',compradas);misPets=MASC.map((_,i)=>i);guardar('mascotas',misPets);menuHeroes();
   el('msgCodigo').textContent='🎉 ¡Desbloqueaste todos los héroes de la tienda y todas las skins!';
 }
 function pedirCodigo(){
@@ -135,13 +142,18 @@ function pedirCodigo(){
   };
 }
 // r: alcance, m: daño extra, n: máx. objetivos, w: aturdir, c: curar
-const HAB=[{r:5,m:8},{r:5,m:12,n:3},{r:7,m:7,n:6},{r:3,m:6,w:8},{r:9,m:3},{r:2,m:8},{r:1,m:14,c:8},{r:6,m:2,w:14},{r:3,m:6,c:14},{r:3,m:8,c:10},{r:7,m:7,n:4},{r:5,m:4,w:16},{r:4,m:11,n:5}];
+// s: escudo propio, e: escudo al equipo, b: más daño al equipo
+const HAB=[{r:5,m:18},{r:5,m:12,n:3},{r:7,m:9,n:6},{r:3,m:5,w:8,s:20},{r:9,m:5,s:20},{r:2,m:6,s:24},{r:2,m:16},{r:6,m:10,w:14,b:24},{r:3,m:8,c:16,e:16},{r:3,m:11,c:12},{r:7,m:8,n:4},{r:5,m:9,w:16,e:24},{r:4,m:6,n:5,s:20}];
+// mover y atacar: milisegundos de espera
+const ROLES={T:{n:'🛡️ Tanques',mover:250,atacar:380},D:{n:'⚔️ DPS',mover:125,atacar:250},S:{n:'💚 Supports',mover:170,atacar:300}};
+const ROL='DDDTTTDSSSDST';
+const MASC=[{e:'🐶',n:'Perro',precio:80,r:2,d:5,cada:4,txt:'muerde de cerca'},{e:'🦉',n:'Búho',precio:150,r:6,d:4,cada:5,txt:'ataca de lejos'},{e:'🧚',n:'Hada',precio:200,cura:3,cada:9,txt:'cura al equipo'},{e:'🐉',n:'Dragoncito',precio:300,r:4,d:9,cada:6,txt:'fuego fuerte'}];
 const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 function habilidad(p){
   if(p.cd>0){say('Habilidad recargando.');return false}
   const h=HAB[p.k];
   let t=G.foes.filter(f=>cheb(f,p)<=h.r).sort((a,b)=>cheb(a,p)-cheb(b,p)).slice(0,h.n||99);
-  if(!t.length&&!h.c){say('No hay enemigos al alcance.');return false}
+  if(!t.length&&!h.c&&!h.b&&!h.e){say('No hay enemigos al alcance.');return false}
   const de={x:p.x,y:p.y};
   if(p.k===MEGA){
     const c={x:t[0].x,y:t[0].y};t=G.foes.filter(f=>cheb(f,c)<=1);
@@ -149,10 +161,11 @@ function habilidad(p){
   }
   G.fx.push({id:++uid,hab:p.k,a:de,b:{x:p.x,y:p.y},o:t.map(f=>({x:f.x,y:f.y}))});
   for(const f of t){if(h.w)f.w=h.w;golpe(f,p.atk+h.m+R(3))}
-  if(h.c)for(const q of vivos())q.hp=Math.min(q.max,q.hp+h.c);
+  if(h.s)p.esc=h.s;
+  for(const q of vivos()){if(h.c)q.hp=Math.min(q.max,q.hp+h.c);if(h.b)q.buf=h.b;if(h.e)q.esc=h.e}
   say(`¡${HEROES[p.k].hab}!`);p.cd=20;return true;
 }
-const nuevo=({k,sk})=>{const h=HEROES[k]||HEROES[0];return{sk,k,i:h.i,hp:h.hp,max:h.hp,atk:h.atk,pot:h.pot,w:h.w,q:0}};
+const nuevo=({k,sk,m})=>{const h=HEROES[k]||HEROES[0];return{sk,m,k:HEROES[k]?k:0,i:h.i,hp:h.hp,max:h.hp,atk:h.atk,pot:h.pot,w:h.w,q:0}};
 function say(t){for(const k in NOMBRE)t=t.replace(k,NOMBRE[k]);G.msgs.unshift(t);G.msgs.length=Math.min(G.msgs.length,3)}
 const vivos=()=>G.ps.filter(p=>p.hp>0);
 const foeAt=(a,b)=>G.foes.find(f=>f.x===a&&f.y===b);
@@ -166,21 +179,21 @@ function gen(){
   const map=G.map=[...Array(N)].map(()=>Array(N).fill(1)),rooms=[],jefe=G.floor===5;
   const cavar=(a,b,w,h)=>{for(let j=b;j<b+h;j++)for(let k=a;k<a+w;k++)map[j][k]=0};
   const pasillo=(q,c)=>{for(let k=Math.min(q.x,c.x);k<=Math.max(q.x,c.x);k++)map[q.y][k]=0;for(let j=Math.min(q.y,c.y);j<=Math.max(q.y,c.y);j++)map[j][c.x]=0};
-  for(let i=0;i<(jefe?1:7);i++){
-    const w=jefe?11:5+R(2),h=jefe?11:5+R(2),a=jefe?5:5+R(12-w),b=jefe?5:5+R(12-h);
+  for(let i=0;i<(jefe?1:11);i++){
+    const w=jefe?11:5+R(2),h=jefe?11:5+R(2),a=jefe?8:5+R(N-9-w),b=jefe?8:5+R(N-9-h);
     cavar(a,b,w,h);const c={x:a+(w>>1),y:b+(h>>1)};
     if(i)pasillo(rooms[i-1],c);
-    rooms.push(c);
+    rooms.push({...c,a,b,w,h});
   }
   // salas del tesoro: 1 o 2 en esquinas al azar
-  const esq=[[1,1],[17,1],[1,17],[17,17]];
+  const esq=[[1,1],[N-4,1],[1,N-4],[N-4,N-4]];
   G.tesoros=[];
   for(let i=1+R(2);i>0;i--){
     const[a,b]=esq.splice(R(esq.length),1)[0],c={x:a+1,y:b+1},d=o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y);
     cavar(a,b,3,3);pasillo(c,[...rooms].sort((p,q)=>d(p)-d(q))[0]);G.tesoros.push({a,b});
   }
   const enTesoro=(i,j)=>G.tesoros.some(t=>i>=t.a&&i<t.a+3&&j>=t.b&&j<t.b+3);
-  const s=jefe?{x:10,y:14}:rooms[0],free=[];
+  const s=jefe?{x:13,y:17}:rooms[0],free=[];
   map.forEach((r,j)=>r.forEach((v,i)=>{if(!v&&(i!==s.x||j!==s.y)&&!enTesoro(i,j))free.push({x:i,y:j})}));
   const dist=o=>Math.abs(o.x-s.x)+Math.abs(o.y-s.y);
   free.sort((a,b)=>dist(a)-dist(b));
@@ -188,12 +201,15 @@ function gen(){
   const take=l=>l.splice(R(l.length),1)[0];
   G.items=[];G.foes=[];G.aviso=null;G.fx=[];
   if(jefe){
-    const j=bicho(['🐲',Math.round(420*(1+(G.ps.length-1)*.5)),8,3],{x:10,y:7});
+    const j=bicho(['🐲',Math.round(420*(1+(G.ps.length-1)*.5)),8,3],{x:13,y:10});
     j.jefe=1;j.turno=0;j.reloj=0;G.foes.push(j);say('¡El Dragón despierta!');
   }else{
-    G.items.push({...free.pop(),t:'🪜'});
+    // la escalera va en una sala normal y nunca corta el camino a un tesoro
+    const llega=e=>{const v=new Set([s.x+','+s.y,e.x+','+e.y]),q=[s];for(let h=0;h<q.length;h++)for(const[i,j]of LADOS){const o={x:q[h].x+i,y:q[h].y+j},k=o.x+','+o.y;if(!map[o.y][o.x]&&!v.has(k)){v.add(k);q.push(o)}}return G.tesoros.every(t=>v.has((t.a+1)+','+(t.b+1)))};
+    const esc=[...free].reverse().find(o=>rooms.some(r=>o.x>r.a&&o.x<r.a+r.w-1&&o.y>r.b&&o.y<r.b+r.h-1)&&llega(o))||free[free.length-1];
+    free.splice(free.indexOf(esc),1);G.items.push({...esc,t:'🪜'});
     const lejos=free.filter(o=>dist(o)>4),tipos=BICHOS.filter(t=>t[4]<=G.floor+(G.ciclo||0));
-    for(let i=0;i<5+G.floor*2+(G.ps.length-1)*2+(G.ciclo||0)&&lejos.length;i++)G.foes.push(bicho(tipos[R(tipos.length)],take(lejos)));
+    for(let i=0;i<8+G.floor*2+(G.ps.length-1)*2+(G.ciclo||0)&&lejos.length;i++)G.foes.push(bicho(tipos[R(tipos.length)],take(lejos)));
   }
   for(const t of G.tesoros){
     const l=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)l.push({x:t.a+i,y:t.b+j});
@@ -229,7 +245,7 @@ function atacar(p){
   blandir(p,t[0]);
   for(const f of t){
     if(w.r>2)G.fx.push({id:++uid,t:w.c==='mag'?'magia':'flecha',a:{x:p.x,y:p.y},b:{x:f.x,y:f.y}});
-    golpe(f,p.atk+w.d+CAL[p.q][2]+R(3));
+    golpe(f,p.atk+w.d+CAL[p.q][2]+R(3)+(p.buf>0?4:0));
   }
   G.fx=G.fx.slice(-12);
   return true;
@@ -238,7 +254,7 @@ function act(n,d){
   const p=G.ps[n];
   if(!p||G.over||p.hp<=0)return;
   const ahora=Date.now(),k=d.length>1?'tm':'ta';
-  if(ahora-(p[k]||0)<(k==='tm'?170:300))return;
+  if(ahora-(p[k]||0)<ROLES[ROL[p.k]][k==='tm'?'mover':'atacar'])return;
   p[k]=ahora;
   if(d==='a'){if(!atacar(p))return sync()}
   else if(d==='j'){if(!habilidad(p))return sync()}
@@ -248,7 +264,7 @@ function act(n,d){
   }else{
     if(!['0,-1','0,1','-1,0','1,0'].includes(d))return;
     const[dx,dy]=d.split(',').map(Number),a=p.x+dx,b=p.y+dy,f=foeAt(a,b);
-    if(f){blandir(p,f);golpe(f,p.atk+R(3))}
+    if(f){blandir(p,f);golpe(f,p.atk+R(3)+(p.buf>0?4:0))}
     else{
       if(G.map[b][a]||pAt(a,b))return;
       p.x=a;p.y=b;
@@ -279,7 +295,7 @@ function rutas(){
   return D;
 }
 const LADOS=[[1,0],[-1,0],[0,1],[0,-1]];
-function daño(p,h,t){p.hp=Math.max(0,p.hp-h);p.h=(p.h||0)+1;say(`${t}: -${h} a ${p.i}.`)}
+function daño(p,h,t){if(p.esc>0)h=Math.ceil(h/2);p.hp=Math.max(0,p.hp-h);p.h=(p.h||0)+1;say(`${t}: -${h} a ${p.i}.`)}
 function jefazo(f){
   const fuerza=Math.round(12*(1+(G.ciclo||0)*.35));
   if(G.aviso){
@@ -300,6 +316,14 @@ function jefazo(f){
   }
   return true;
 }
+function mascotas(){
+  for(const p of vivos()){
+    const m=MASC[p.m];if(!m||(p.mt=(p.mt||0)+1)<m.cada)continue;
+    if(m.cura){const q=vivos().filter(q=>q.hp<q.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(q){q.hp=Math.min(q.max,q.hp+m.cura);p.mt=0}continue}
+    const f=G.foes.filter(f=>cheb(f,p)<=m.r&&libreLinea(p,f)).sort((a,b)=>cheb(a,p)-cheb(b,p))[0];
+    if(f){p.mt=0;G.fx.push({id:++uid,t:'magia',a:{x:p.x,y:p.y},b:{x:f.x,y:f.y}});G.fx=G.fx.slice(-12);golpe(f,m.d+(G.floor>>1))}
+  }
+}
 function monstruos(){
   const D=rutas();
   for(const f of G.foes){
@@ -309,7 +333,7 @@ function monstruos(){
     if(lejos){G.fx.push({id:++uid,t:'magia',a:{x:f.x,y:f.y},b:{x:lejos.x,y:lejos.y}});G.fx=G.fx.slice(-12);daño(lejos,f.atk,f.t);f.w=6;continue}
     const p=vivos().find(p=>Math.abs(p.x-f.x)+Math.abs(p.y-f.y)===1);
     if(p){
-      const h=f.atk-R(2),dx=p.x-f.x,dy=p.y-f.y;
+      const h=p.esc>0?Math.ceil(f.atk/2):f.atk-R(2),dx=p.x-f.x,dy=p.y-f.y;
       p.hp=Math.max(0,p.hp-h);p.h=(p.h||0)+1;f.w=3;say(`${f.t} golpea a ${p.i}: -${h}.`);
       for(let n=0;n<2;n++){const a=p.x+dx,b=p.y+dy;if(G.map[b][a]||foeAt(a,b)||pAt(a,b))break;p.x=a;p.y=b}
     }else if(D[f.y][f.x]<12&&++f.s>=f.v){
@@ -323,7 +347,8 @@ function monstruos(){
 }
 setInterval(()=>{
   if(!G||yo!==0||G.over)return;
-  G.ps.forEach(p=>{if(p.cd>0)p.cd--});
+  G.ps.forEach(p=>{for(const k of['cd','buf','esc'])if(p[k]>0)p[k]--});
+  mascotas();
   monstruos();sync();
 },350);
 
@@ -434,6 +459,7 @@ function draw(){
   G.ps.forEach((p,n)=>{
     if(p.hp<=0)return;
     const a=anim['p'+n];
+    if(MASC[p.m]){x.font='17px serif';x.fillText(MASC[p.m].e,a.x*S+2,a.y*S+25+Math.sin(ahora/200+n)*2)}
     if(a.atq!==p.atq){a.atq=p.atq;a.golpe=ahora}
     const k=(ahora-(a.golpe||0))/250;
     x.save();x.translate(a.x*S+15,a.y*S+17);x.scale(p.lado||1,1);x.translate(9,0);
@@ -467,7 +493,7 @@ function draw(){
 function hud(){
   if(visto.run!==G.run)visto={run:G.run,v:yo?G.ganado:0};
   if(G.ganado>visto.v){oro+=G.ganado-visto.v;visto.v=G.ganado;guardar('oro',oro)}
-  el('hud').textContent=`Vuelta ${(G.ciclo||0)+1} · Piso ${G.floor}/5 · 💰 ${oro}${sala?` · Sala ${sala} ${G.ps.length}/4`:''}\n`+G.ps.map((p,n)=>`${NOMBRE[p.i]}${n===yo&&G.ps.length>1?' (tú)':''} ❤️${p.hp}/${p.max} ⚔️${p.atk} ${ARMAS[p.w].i} ${CAL[p.q][0]} 🧪${p.pot}`).join('\n');
+  el('hud').textContent=`Vuelta ${(G.ciclo||0)+1} · Piso ${G.floor}/5 · 💰 ${oro}${sala?` · Sala ${sala} ${G.ps.length}/4`:''}\n`+G.ps.map((p,n)=>`${NOMBRE[p.i]}${n===yo&&G.ps.length>1?' (tú)':''} ❤️${p.hp}/${p.max} ⚔️${p.atk} ${ARMAS[p.w].i} ${CAL[p.q][0]} 🧪${p.pot}${p.buf>0?' 💪':''}${p.esc>0?' 🔰':''}`).join('\n');
   el('log').textContent=G.msgs.join('\n');
   const me=G.ps[yo],s=el('salto');if(me)s.textContent=me.cd>0?`⏳ ${Math.ceil(me.cd*.35)}s`:HEROES[me.k].hab;
 }
@@ -499,7 +525,7 @@ function crear(){
       if('hero'in m){
         if(n||cons.length>=3)return;
         if(!G){ver('juego');start([yoSel()])}
-        const p=nuevo({k:HEROES[m.hero]?m.hero:0,sk:SKINS[m.sk]?m.sk:0});
+        const p=nuevo({k:HEROES[m.hero]?m.hero:0,sk:SKINS[m.sk]?m.sk:0,m:MASC[m.m]?m.m:-1});
         const libre=[];G.map.forEach((r,j)=>r.forEach((v,i)=>{if(!v&&!foeAt(i,j)&&!pAt(i,j))libre.push({x:i,y:j})}));
         const h=G.ps[0],d=o=>Math.abs(o.x-h.x)+Math.abs(o.y-h.y);
         Object.assign(p,libre.sort((a,b)=>d(a)-d(b))[0]);
@@ -517,7 +543,7 @@ function unirse(){
   yo=1;
   peer.on('open',()=>{
     con=peer.connect('cripta-'+c,{reliable:true});
-    con.on('open',()=>con.send({hero,sk:yoSel().sk}));
+    con.on('open',()=>con.send({hero,sk:yoSel().sk,m:mascota}));
     con.on('data',m=>{yo=m.yo;G=m.G;ver('juego');hud()});
     con.on('close',()=>{salir();ver('amigos');estado('Se cerró la sala.')});
   });
@@ -534,7 +560,7 @@ function mover(e){
   if(d!==dir){dir=d;if(d)input(d)}
 }
 function soltar(){clearInterval(reloj);dir=null;knob.style.transform=''}
-joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);soltar();mover(e);reloj=setInterval(()=>{if(dir)input(dir)},190)};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);soltar();mover(e);reloj=setInterval(()=>{if(dir)input(dir)},130)};
 joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mover(e)};
 joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=soltar;
 menuHeroes();draw();
