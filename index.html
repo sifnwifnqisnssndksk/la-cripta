@@ -408,7 +408,7 @@ function hud(){
 function sync(){hud();if(yo===0)cons.forEach((c,i)=>{if(c.open)c.send({G,yo:i+1})})}
 function input(d){
   if(!G)return;
-  if(yo===1){if(con&&con.open)con.send({d});return}
+  if(yo){if(con&&con.open)con.send({d});return}
   if(d==='r')start(G.ps);else act(0,d);
 }
 function cortar(){if(peer)peer.destroy();peer=con=null;cons=[];sala='';yo=0;pintado=0}
